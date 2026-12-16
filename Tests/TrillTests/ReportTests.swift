@@ -3,6 +3,15 @@ import XCTest
 @testable import mytrill
 
 final class ReportTests: XCTestCase {
+    func testBurstAggregation() {
+        let r = Round(Plan(bpm: 160, length: 5))
+        for i in 0..<5 { r.hit(i % 2, at: Double(i) * r.interval) }
+        r.advance(1)
+        let pool = BurstSummary(
+            Array(repeating: Report(r), count: 4), matching: r, goals: Preferences().goals)
+        XCTAssertEqual(pool?.passed, true)
+        XCTAssertEqual(pool?.bpm ?? 0, 160, accuracy: 0.001)
+    }
     func testSteady() {
         let r = Round(Plan())
         for i in 0..<32 { r.hit(i % 2, at: Double(i) * r.interval) }

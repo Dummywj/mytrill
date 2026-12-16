@@ -119,3 +119,40 @@ struct Report {
         findings = notes.isEmpty ? [drift == nil ? "样本较短，至少需要 13 击来比较首尾速度。" : "首尾速度与左右间隔均未出现明显变化。"] : notes
     }
 }
+
+// Pool short bursts without including rest time in any interval.
+struct BurstSummary {
+    let groups: Int
+    let bpm, drift: Double
+    let passed: Bool
+    init?(_ reports: [Report], matching round: Round, goals: [Double]) {
+        guard !round.free, (3...12).contains(round.count) else { return nil }
+        let matching = reports.filter {
+            $0.round.bpm == round.bpm && $0.round.count == round.count && $0.round.complete
+        }
+        guard matching.count >= 2 else { return nil }
+        let left = matching.flatMap { $0.gaps[0] }
+        let right = matching.flatMap { $0.gaps[1] }
+        var start = [Double]()
+        var end = [Double]()
+        for item in matching {
+            let t = item.hits.compactMap(\.time)
+            let gaps = zip(t.dropFirst(), t).map(-)
+            let n = max(1, gaps.count / 3)
+            if gaps.count >= 2 {
+                start += gaps.prefix(n)
+                end += gaps.suffix(n)
+            }
+        }
+        guard min(left.count, right.count, start.count, end.count) >= 3, end.mean > 0, (left + right).mean > 0
+        else { return nil }
+        groups = matching.count
+        bpm = 240000 / Double(round.plan.division) / (left + right).mean
+        drift = (start.mean / end.mean - 1) * 100
+        let clean = matching.allSatisfy { $0.repeats == 0 && $0.bins[.miss] == nil && $0.bins[.extra] == nil }
+        passed =
+            clean && abs(bpm / Double(round.bpm) - 1) * 100 <= goals[0]
+            && matching.map(\.ratio).mean * 100 >= goals[1] && abs(drift) <= goals[2]
+            && abs(left.mean - right.mean) / (round.interval * 10) <= goals[3]
+    }
+}

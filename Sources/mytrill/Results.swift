@@ -157,6 +157,11 @@ struct Results: View {
     var groups: some View {
         VStack(alignment: .leading) {
             Text("各组表现").font(.headline)
+            if let pool = BurstSummary(reports, matching: r, goals: s.prefs.goals) {
+                Text(
+                    "同速同长度共 \(pool.groups) 组 · \(pool.passed ? "达标" : "未达标")    \(num(pool.bpm)) BPM    组内首尾变化 \(num(pool.drift,"%"))"
+                ).foregroundStyle(Color.ice)
+            }
             ForEach(reports.indices, id: \.self) { i in
                 let v = reports[i]
                 HStack {
