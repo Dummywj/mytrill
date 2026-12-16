@@ -4,7 +4,9 @@ import SwiftUI
 struct Results: View {
     @ObservedObject var s: Session
     @State private var point: Int?
-    var a: Report { s.reports[s.selected] }
+    // Keep the finished session alive while SwiftUI removes the outgoing view.
+    let reports: [Report]
+    var a: Report { reports[reports.indices.contains(s.selected) ? s.selected : 0] }
     var r: Round { a.round }
     func num(_ v: Double?, _ suffix: String = "") -> String {
         guard let v else { return "—" }
@@ -18,9 +20,9 @@ struct Results: View {
                 Text(r.plan.mode.rawValue).foregroundStyle(Color.quiet)
                 if !r.free { Text("\(r.bpm) BPM · \(r.plan.division) 分") }
                 Spacer()
-                if s.reports.count > 1 {
+                if reports.count > 1 {
                     Picker("", selection: $s.selected) {
-                        ForEach(s.reports.indices, id: \.self) { i in Text("第 \(i+1) 组") }
+                        ForEach(reports.indices, id: \.self) { i in Text("第 \(i+1) 组") }
                     }.frame(width: 130)
                 }
                 Button("再练一次  ↵") { s.begin() }.buttonStyle(ActionStyle())
@@ -32,7 +34,7 @@ struct Results: View {
                     if !a.speeds.isEmpty { pace }
                     if !r.free { accuracy }
                     hands
-                    if s.reports.count > 1 { groups }
+                    if reports.count > 1 { groups }
                     DisclosureGroup("逐击详情 · 时间相对第一拍，单位 ms") { details }
                         .card()
                 }
@@ -155,8 +157,8 @@ struct Results: View {
     var groups: some View {
         VStack(alignment: .leading) {
             Text("各组表现").font(.headline)
-            ForEach(s.reports.indices, id: \.self) { i in
-                let v = s.reports[i]
+            ForEach(reports.indices, id: \.self) { i in
+                let v = reports[i]
                 HStack {
                     Button("第 \(i+1) 组") { s.selected = i }
                     Text(

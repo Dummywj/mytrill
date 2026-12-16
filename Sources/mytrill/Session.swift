@@ -91,7 +91,7 @@ final class Session: ObservableObject {
         calibration = true
     }
     func begin(_ group: Int = 0) {
-        NSApp.keyWindow?.makeFirstResponder(nil)
+        NSApp?.keyWindow?.makeFirstResponder(nil)
         if group == 0 { reports.removeAll() }
         round = Round(prefs.plan, group: group, limits: prefs.windows)
         flashes = [-10, -10]
@@ -133,6 +133,7 @@ final class Session: ObservableObject {
     func home() {
         stop()
         reports.removeAll()
+        round = Round(prefs.plan)
         screen = .setup
     }
     func finish(early: Bool = false) {
@@ -218,7 +219,7 @@ final class Session: ObservableObject {
             return false
         }
         if settings && !(calibration && k < 2) { return false }
-        if screen == .setup && !calibration && NSApp.keyWindow?.firstResponder is NSTextView { return false }
+        if screen == .setup && !calibration && NSApp?.keyWindow?.firstResponder is NSTextView { return false }
         if e.isARepeat { return true }
         switch k {
         case 0, 1: strike(k, stamp: e.timestamp)

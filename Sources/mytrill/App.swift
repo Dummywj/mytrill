@@ -64,7 +64,8 @@ struct Root: View {
                         }
                     }
                 }
-            case .result: Results(s: s)
+            case .result:
+                if !s.reports.isEmpty { Results(s: s, reports: s.reports) }
             }
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.base.ignoresSafeArea())
