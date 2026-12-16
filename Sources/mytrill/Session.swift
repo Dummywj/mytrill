@@ -29,7 +29,7 @@ struct Preferences: Codable {
 enum Screen { case setup, play, paused, rest, result, waiting }
 
 final class Session: ObservableObject {
-    @Published var prefs = Preferences.load() {
+    @Published var prefs: Preferences {
         didSet { UserDefaults.standard.set(try? JSONEncoder().encode(prefs), forKey: "preferences") }
     }
     @Published var screen = Screen.setup
@@ -52,6 +52,8 @@ final class Session: ObservableObject {
     private var calibrationRound = Round(Plan(bpm: 120, division: 4, length: 0, countIn: 0))
     private var lastTap = -1
     var correction: Double { offsets.sorted().dropFirst(offsets.count / 2).first ?? 0 }
+
+    init(preferences: Preferences = .load()) { prefs = preferences }
 
     func install() {
         guard monitor == nil else { return }
@@ -92,7 +94,10 @@ final class Session: ObservableObject {
     }
     func begin(_ group: Int = 0) {
         NSApp?.keyWindow?.makeFirstResponder(nil)
-        if group == 0 { reports.removeAll() }
+        if group == 0 {
+            reports.removeAll()
+            selected = 0
+        }
         round = Round(prefs.plan, group: group, limits: prefs.windows)
         flashes = [-10, -10]
         engage()
@@ -100,7 +105,7 @@ final class Session: ObservableObject {
             screen = .waiting
         } else {
             zero = now + 0.2 + max(Double(prefs.plan.countIn) * round.beat, prefs.travel)
-            audio.reset(round, at: time)
+            audio.reset(round, at: now - zero - prefs.audio / 1000)
             screen = .play
             tick()
         }

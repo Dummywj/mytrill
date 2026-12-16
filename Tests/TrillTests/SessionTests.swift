@@ -4,7 +4,7 @@ import XCTest
 
 final class SessionTests: XCTestCase {
     func testLeavingResultsRetainsLastFrame() {
-        let session = Session()
+        let session = Session(preferences: Preferences())
         session.round.hit(session.round.first, at: 0)
         session.finish(early: true)
         let view = Results(s: session, reports: session.reports)
@@ -12,6 +12,29 @@ final class SessionTests: XCTestCase {
         XCTAssertTrue(session.reports.isEmpty)
         XCTAssertTrue(session.round.events.isEmpty)
         XCTAssertEqual(view.a.hits.count, 1)
+    }
+    func testRestartAndPause() {
+        let session = Session(preferences: Preferences())
+        defer { session.shutdown() }
+        for _ in 0..<3 {
+            session.space()
+            XCTAssertEqual(session.screen, .play)
+            XCTAssertTrue(session.reports.isEmpty)
+            session.pause()
+            XCTAssertEqual(session.screen, .paused)
+            session.space()
+            XCTAssertEqual(session.screen, .play)
+            for i in 0..<32 {
+                let stamp = session.zero + Double(i) * session.round.interval
+                session.strike(i % 2, stamp: stamp)
+            }
+            session.tick()
+            if session.screen == .play { session.finish(early: true) }
+            XCTAssertEqual(session.screen, .result)
+            XCTAssertEqual(session.reports.last?.score, 100)
+        }
+        session.home()
+        XCTAssertEqual(session.screen, .setup)
     }
     func testSkippedAndIncompleteRounds() {
         let r = Round(Plan(length: 32))
