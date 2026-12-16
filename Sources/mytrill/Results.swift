@@ -1,6 +1,10 @@
 import Charts
 import SwiftUI
 
+#if SWIFT_PACKAGE
+    import TrillCore
+#endif
+
 struct Results: View {
     @ObservedObject var s: Session
     @State private var point: Int?

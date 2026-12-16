@@ -1,5 +1,9 @@
 import SwiftUI
 
+#if SWIFT_PACKAGE
+    import TrillCore
+#endif
+
 struct Options: View {
     @ObservedObject var s: Session
     @State private var tab = 0

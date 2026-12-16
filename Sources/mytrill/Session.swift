@@ -1,5 +1,9 @@
 import SwiftUI
 
+#if SWIFT_PACKAGE
+    import TrillCore
+#endif
+
 struct Preferences: Codable {
     var plan = Plan()
     var keys: [UInt16] = [3, 38, 49, 15, 53, 36, 123, 124]
@@ -9,8 +13,8 @@ struct Preferences: Codable {
     var audio = 0.0, visual = 0.0, input = 0.0
     var devices: [String: [Double]] = [:]
     var tier = 1, custom = [15.0, 30, 45, 60]
-    var goals = [3.0, 90, 5, 10]
-    var windows: [Double] { [[22, 45, 65, 90], [15, 30, 45, 60], [10, 20, 30, 45], custom][tier] }
+    var goals = Plan.defaultGoals
+    var windows: [Double] { tier == 3 ? custom : Plan.windows[tier] }
     var speed = 1.0, width = 236.0, line = 0.78, height = 17.0, radius = 5.0, fade = 0.12
     var travel: Double { 0.6 / speed }
     var circle = false, focus = false, leftInfo = false

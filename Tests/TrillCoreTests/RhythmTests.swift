@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import mytrill
+@testable import TrillCore
 
 final class RhythmTests: XCTestCase {
     func testRecover() {

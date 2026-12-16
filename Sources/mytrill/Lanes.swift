@@ -1,5 +1,9 @@
 import SwiftUI
 
+#if SWIFT_PACKAGE
+    import TrillCore
+#endif
+
 extension Color {
     init(hex: Int) {
         self.init(

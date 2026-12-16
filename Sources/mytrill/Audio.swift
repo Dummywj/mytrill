@@ -1,5 +1,9 @@
 import AVFoundation
 
+#if SWIFT_PACKAGE
+    import TrillCore
+#endif
+
 // Schedule ahead in audio samples. Screen refresh never drives the beat.
 final class AudioClock {
     private let engine = AVAudioEngine()

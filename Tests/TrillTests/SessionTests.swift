@@ -2,6 +2,10 @@ import XCTest
 
 @testable import mytrill
 
+#if SWIFT_PACKAGE
+    import TrillCore
+#endif
+
 final class SessionTests: XCTestCase {
     func testLeavingResultsRetainsLastFrame() {
         let session = Session(preferences: Preferences())

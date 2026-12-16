@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import mytrill
+@testable import TrillCore
 
 final class ReportTests: XCTestCase {
     func testBurstAggregation() {
@@ -8,7 +8,7 @@ final class ReportTests: XCTestCase {
         for i in 0..<5 { r.hit(i % 2, at: Double(i) * r.interval) }
         r.advance(1)
         let pool = BurstSummary(
-            Array(repeating: Report(r), count: 4), matching: r, goals: Preferences().goals)
+            Array(repeating: Report(r), count: 4), matching: r, goals: Plan.defaultGoals)
         XCTAssertEqual(pool?.passed, true)
         XCTAssertEqual(pool?.bpm ?? 0, 160, accuracy: 0.001)
     }

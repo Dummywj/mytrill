@@ -1,36 +1,36 @@
 import Foundation
 
 extension Array where Element == Double {
-    var mean: Double { isEmpty ? 0 : reduce(0, +) / Double(count) }
-    var spread: Double {
+    public var mean: Double { isEmpty ? 0 : reduce(0, +) / Double(count) }
+    public var spread: Double {
         let m = mean
         return sqrt(map { ($0 - m) * ($0 - m) }.mean)
     }
 }
 
-struct Pace: Identifiable {
-    let id: Int
-    let bpm: Double
+public struct Pace: Identifiable {
+    public let id: Int
+    public let bpm: Double
 }
 
-struct Report {
-    let round: Round
-    let hits: [Strike]
-    let errors: [Double]
-    let gaps: [[Double]]
-    let speeds: [Pace]
-    let repeats, together: Int
-    let bins: [Grade: Int]
-    let actual: Double?
-    let drift: Double?
-    let score: Int?
-    let findings: [String]
-    let passed: Bool?
-    var ratio: Double {
+public struct Report {
+    public let round: Round
+    public let hits: [Strike]
+    public let errors: [Double]
+    public let gaps: [[Double]]
+    public let speeds: [Pace]
+    public let repeats, together: Int
+    public let bins: [Grade: Int]
+    public let actual: Double?
+    public let drift: Double?
+    public let score: Int?
+    public let findings: [String]
+    public let passed: Bool?
+    public var ratio: Double {
         Double((bins[.critical] ?? 0) + (bins[.perfect] ?? 0)) / Double(max(round.events.count, 1))
     }
 
-    init(_ round: Round, goals: [Double] = [3, 90, 5, 10]) {
+    public init(_ round: Round, goals: [Double] = Plan.defaultGoals) {
         self.round = round
         hits = round.events.filter { $0.time != nil }
         errors = hits.compactMap(\.error)
@@ -121,11 +121,11 @@ struct Report {
 }
 
 // Pool short bursts without including rest time in any interval.
-struct BurstSummary {
-    let groups: Int
-    let bpm, drift: Double
-    let passed: Bool
-    init?(_ reports: [Report], matching round: Round, goals: [Double]) {
+public struct BurstSummary {
+    public let groups: Int
+    public let bpm, drift: Double
+    public let passed: Bool
+    public init?(_ reports: [Report], matching round: Round, goals: [Double]) {
         guard !round.free, (3...12).contains(round.count) else { return nil }
         let matching = reports.filter {
             $0.round.bpm == round.bpm && $0.round.count == round.count && $0.round.complete

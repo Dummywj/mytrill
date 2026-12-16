@@ -1,5 +1,9 @@
 import SwiftUI
 
+#if SWIFT_PACKAGE
+    import TrillCore
+#endif
+
 @main
 struct MyTrillApp: App {
     @StateObject var session = Session()
@@ -174,7 +178,7 @@ struct Setup: View {
                     step: 1)
             }
             Picker("细分", selection: $s.prefs.plan.division) {
-                ForEach([8, 12, 16, 24, 32], id: \.self) { Text("\($0) 分") }
+                ForEach(Plan.divisions, id: \.self) { Text("\($0) 分") }
             }.pickerStyle(.segmented).labelsHidden()
             if p.mode == .free {
                 Text("细分仅用于结算时换算等效 BPM").foregroundStyle(Color.quiet)
