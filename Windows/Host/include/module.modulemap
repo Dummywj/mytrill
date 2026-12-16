@@ -1,0 +1,4 @@
+module TrillHost {
+    header "Host.h"
+    export *
+}

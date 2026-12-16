@@ -10,6 +10,13 @@ targets += [
     .executableTarget(name: "mytrill", dependencies: ["TrillCore"]),
     .testTarget(name: "TrillTests", dependencies: ["mytrill", "TrillCore"])
 ]
+#elseif os(Windows)
+targets += [
+    .target(name: "TrillHost", path: "Windows/Host", linkerSettings: [
+        .linkedLibrary("user32"), .linkedLibrary("gdi32"), .linkedLibrary("winmm")
+    ]),
+    .executableTarget(name: "mytrill", dependencies: ["TrillCore", "TrillHost"], path: "Windows/App")
+]
 #endif
 let package = Package(
     name: "mytrill",
