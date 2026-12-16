@@ -11,7 +11,7 @@ final class AudioClock {
     private let format = AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 1)!
     private var tones = [AVAudioPCMBuffer]()
     private var anchor = 0.0
-    private var beat = 0, note = 0
+    private var track = CueTrack()
     private var running = false
 
     init() {
@@ -44,8 +44,7 @@ final class AudioClock {
         nodes.forEach { $0.stop() }
         engine.pause()
         anchor = 0
-        beat = 0
-        note = 0
+        track = CueTrack()
     }
     func tap(_ side: Int, _ settings: Preferences) {
         guard running, settings.sound[3] else { return }
@@ -55,8 +54,7 @@ final class AudioClock {
         node.scheduleBuffer(tones[settings.stereo ? 3 + side : 3], at: nil, options: .interrupts)
     }
     func reset(_ round: Round, at t: Double) {
-        beat = max(-round.plan.countIn, Int(ceil(t / round.beat)))
-        note = max(0, Int(ceil(t / round.interval)))
+        track.seek(round, to: t)
     }
     func fill(_ round: Round, _ settings: Preferences, zero: Double, now: Double) {
         guard running, !round.free else { return }
@@ -67,26 +65,12 @@ final class AudioClock {
             let time = AVAudioTime(sampleTime: sample, atRate: format.sampleRate)
             nodes[channel].scheduleBuffer(tones[tone], at: time)
         }
-        while base + Double(beat) * round.beat < now + 0.32 {
-            defer { beat += 1 }
-            let i = beat * round.plan.division / 4
-            if round.count > 0 && i >= round.count { break }
-            if round.plan.suppressed(i, audio: true) { continue }
-            let accent = beat % 4 == 0 && settings.sound[1]
-            let tone = accent ? 1 : 0
-            if settings.sound[tone] {
-                nodes[accent ? 4 : 0].volume = Float(settings.level[tone])
-                schedule(accent ? 4 : 0, tone, base + Double(beat) * round.beat)
-            }
-        }
-        guard settings.sound[2] else { return }
-        nodes[1].volume = Float(settings.level[2])
-        while base + Double(note) * round.interval < now + 0.32 {
-            if round.count > 0 && note >= round.count { break }
-            if !round.plan.suppressed(note, audio: true) {
-                schedule(1, 2, base + Double(note) * round.interval)
-            }
-            note += 1
+        let cues = track.take(
+            round, before: now + 0.32 - base, accented: settings.sound[1], guide: settings.sound[2])
+        for cue in cues where settings.sound[cue.kind.rawValue] {
+            let channel = [0, 4, 1][cue.kind.rawValue]
+            nodes[channel].volume = Float(settings.level[cue.kind.rawValue])
+            schedule(channel, cue.kind.rawValue, base + cue.time)
         }
     }
 }

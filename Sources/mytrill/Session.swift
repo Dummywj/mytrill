@@ -108,7 +108,7 @@ final class Session: ObservableObject {
         if round.free {
             screen = .waiting
         } else {
-            zero = now + 0.2 + max(Double(prefs.plan.countIn) * round.beat, prefs.travel)
+            zero = now + round.leadIn(travel: prefs.travel)
             audio.reset(round, at: now - zero - prefs.audio / 1000)
             screen = .play
             tick()
@@ -149,13 +149,10 @@ final class Session: ObservableObject {
         stop()
         reports.append(Report(round, goals: prefs.goals))
         selected = reports.count - 1
-        if early || round.group + 1 >= round.plan.groups || round.count == 0 {
+        if early || !round.hasNextGroup {
             screen = .result
         } else {
-            let plan = round.plan
-            deadline =
-                plan.restStyle == 2
-                ? .infinity : now + Double(plan.rest) * (plan.restStyle == 0 ? round.beat : 1)
+            deadline = now + round.restDuration
             screen = .rest
             let timer = Timer(timeInterval: 0.03, repeats: true) { [weak self] _ in
                 guard let self, self.screen == .rest, self.now >= self.deadline else { return }
